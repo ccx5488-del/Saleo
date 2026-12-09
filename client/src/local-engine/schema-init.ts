@@ -23,7 +23,7 @@ function columnDefinition(column: {
   notNull: boolean;
   default: unknown;
 }, includePrimary: boolean): string {
-  let definition = `${quoteIdentifier(column.name)} ${column.getSQLType()}`;
+  let definition = `${quoteIdentifier(column.name)} ${column.getSQLType().toUpperCase()}`;
   if (includePrimary && column.primary && column.getSQLType().toLowerCase() === "integer") {
     definition += " PRIMARY KEY AUTOINCREMENT";
   } else if (includePrimary && column.primary) {
