@@ -11,7 +11,7 @@
     "build:server": "bun build ./server/src/index.ts --target=bun --outdir=./server/dist",
     "build:client": "bun ./client/build.mjs",
     "typecheck": "bun x tsc --noEmit -p client/tsconfig.json && bun x tsc --noEmit -p server/tsconfig.json",
-    "test:security": "node --test server/test/*.test.mjs",
+    "test:security": "node --test server/test/*.test.mjs && bun test server/test/local-engine.test.ts",
     "android:add": "bunx cap add android",
     "android:sync": "bunx cap sync android",
     "android:open": "bunx cap open android",
