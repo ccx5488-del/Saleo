@@ -1,5 +1,5 @@
 import { saleoQueryClient } from "./query-client";
-import { Capacitor } from "@capacitor/core";
+import { isSaleoAndroidRuntime } from "./platform";
 import { initializeLocalEngine } from "./local-engine/dispatcher";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { StrictMode, useEffect, useState } from "react";
@@ -15,7 +15,7 @@ function AppBootstrap() {
     let active = true;
     let native = false;
     try {
-      native = Capacitor.isNativePlatform();
+      native = isSaleoAndroidRuntime();
     } catch {
       native = false;
     }
