@@ -1,6 +1,6 @@
 import type { Actions } from "../../server/src/actions";
 import { Capacitor } from "@capacitor/core";
-import { nativeFetch } from "./native-http";
+import { dispatchLocalAction } from "./local-engine/dispatcher";
 
 export const SERVER_URL_KEY = "brnmj-server-url";
 export function savedServerUrl(): string | null {
@@ -15,13 +15,18 @@ export type ApiRequest<TName extends keyof Actions> = Parameters<Actions[TName][
 export type ApiResponse<TApi, TName extends keyof Actions> = Awaited<ReturnType<Actions[TName]["handler"]>>;
 
 async function callAction<TName extends keyof Actions>(name: TName, args: ApiRequest<TName>): Promise<ApiResponse<typeof api, TName>> {
-  const base = isNative() ? savedServerUrl() : "";
-  const endpoint = `${base ?? ""}/actions`;
-  const fetcher = isNative() ? nativeFetch : fetch;
-  const response = await fetcher(endpoint, {
+  const actionArgs = {
+    ...(currentSessionToken ? { sessionToken: currentSessionToken } : {}),
+    ...(args as object),
+  };
+  if (isNative()) {
+    return await dispatchLocalAction(name as string, actionArgs) as ApiResponse<typeof api, TName>;
+  }
+
+  const response = await fetch("/actions", {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ action: name, args: { ...(currentSessionToken ? { sessionToken: currentSessionToken } : {}), ...(args as object) } }),
+    body: JSON.stringify({ action: name, args: actionArgs }),
   });
   const payload = await response.json() as ApiResponse<typeof api, TName> & { error?: string };
   if (!response.ok || (payload && typeof payload === "object" && "error" in payload)) {
