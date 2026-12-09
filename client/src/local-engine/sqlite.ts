@@ -47,7 +47,7 @@ export async function openLocalDatabase(): Promise<SQLiteDBConnection> {
 
       if (!(await db.isDBOpen()).result) await db.open();
       await db.execute("PRAGMA foreign_keys = ON;");
-      await db.execute("PRAGMA busy_timeout = 5000;");
+      // busy_timeout returns a row on Android SQLite; execute()/execSQL rejects row-returning PRAGMAs.\n      await db.query("PRAGMA busy_timeout = 5000;");
       await ensureLocalSchema(db);
       connection = db;
       return db;
