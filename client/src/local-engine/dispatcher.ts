@@ -1,4 +1,5 @@
 import { Actions } from "../../../server/src/actions";
+import type { BunSQLiteDatabase } from "drizzle-orm/bun-sqlite";
 import type { ActionContext } from "../../../server/src/runtime/sdk-compat";
 import { createRateLimiter } from "../../../server/src/security/rate-limit.mjs";
 import { createLocalDrizzle } from "./drizzle";
@@ -14,7 +15,7 @@ let runtimePromise: Promise<ActionContext> | undefined;
 
 async function getActionContext(): Promise<ActionContext> {
   runtimePromise ??= createLocalDrizzle().then((db) => ({
-    db: <T>() => db as T,
+    db: <T extends Record<string, unknown>>() => db as unknown as BunSQLiteDatabase<T>,
     invalidateQueries: () => {
       // React Query is invalidated by the client API layer after each mutation.
     },
