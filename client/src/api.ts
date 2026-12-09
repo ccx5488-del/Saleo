@@ -39,6 +39,6 @@ async function callAction<TName extends keyof ActionMap>(name: TName, args: ApiR
 export const api = new Proxy({} as { [K in keyof ActionMap]: (args: ApiRequest<K>) => Promise<ApiResponse<K>> }, {
   get(_target, prop) {
     if (typeof prop !== "string") return undefined;
-    return (args: unknown = {}) => callAction(prop as keyof Actions, args as ApiRequest<typeof prop>);
+    return (args: unknown = {}) => callAction(prop as keyof ActionMap, args as ApiRequest<keyof ActionMap>);
   },
 });
