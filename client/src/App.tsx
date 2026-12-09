@@ -26,7 +26,7 @@ type AlertStore,
 import { actionFields } from "./action-fields";
 import type { Actions } from "../../server/src/actions";
 import { barcodeSvgString, code128Widths, totalModules } from "./barcode";
-import saleoLogoUrl from "./assets/saleo-logo.webp";
+const saleoLogoUrl = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Crect width='256' height='256' rx='48' fill='%230f172a'/%3E%3Cpath d='M40 182 L128 35 L216 182 Z' fill='%23c9a227'/%3E%3Ctext x='128' y='158' text-anchor='middle' font-family='Arial,sans-serif' font-size='64' font-weight='bold' fill='%230f172a'%3ES%3C/text%3E%3C/svg%3E";
 import {
   ArrowLeftRight,
   BarChart3,
