@@ -18,13 +18,15 @@ export type ApiResponse<TApi, TName extends keyof ActionMap> = TApi extends unkn
   ? Awaited<ReturnType<ActionMap[TName]["handler"]>>
   : never;
 
-async function callAction<TName extends keyof ActionMap>(name: TName, args: ApiRequest<TName>): Promise<ApiResponse<typeof api, TName>> {
+type ApiSurface = { [K in keyof ActionMap]: (args: ApiRequest<K>) => Promise<ApiResponse<unknown, K>> };
+
+async function callAction<TName extends keyof ActionMap>(name: TName, args: ApiRequest<TName>): Promise<ApiResponse<unknown, TName>> {
   const actionArgs = {
     ...(currentSessionToken ? { sessionToken: currentSessionToken } : {}),
     ...(args as object),
   };
   if (isNative()) {
-    return await dispatchLocalAction(name as string, actionArgs) as ApiResponse<typeof api, TName>;
+    return await dispatchLocalAction(name as string, actionArgs) as ApiResponse<unknown, TName>;
   }
 
   const response = await fetch("/actions", {
@@ -32,14 +34,14 @@ async function callAction<TName extends keyof ActionMap>(name: TName, args: ApiR
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ action: name, args: actionArgs }),
   });
-  const payload = await response.json() as ApiResponse<typeof api, TName> & { error?: string };
+  const payload = await response.json() as ApiResponse<unknown, TName> & { error?: string };
   if (!response.ok || (payload && typeof payload === "object" && "error" in payload)) {
     throw new Error(payload?.error ?? `Server error (${response.status})`);
   }
   return payload;
 }
 
-export const api = new Proxy({} as { [K in keyof ActionMap]: (args: ApiRequest<K>) => Promise<ApiResponse<typeof api, K>> }, {
+export const api: ApiSurface = new Proxy({} as ApiSurface, {
   get(_target, prop) {
     if (typeof prop !== "string") return undefined;
     return (args: unknown = {}) => callAction(prop as keyof ActionMap, args as ApiRequest<keyof ActionMap>);
