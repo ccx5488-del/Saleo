@@ -28,9 +28,11 @@ async function callAction<TName extends keyof ActionMap>(name: TName, args: ApiR
     ...(args as object),
   };
   if (isNative()) {
+    if (name === "getState") console.info("[SALEO_ACTION_ROUTE] local SQLite");
     return await dispatchLocalAction(name as string, actionArgs) as ApiResponse<unknown, TName>;
   }
 
+  if (name === "getState") console.error("[SALEO_ACTION_ROUTE] HTTP server fallback", window.location.href);
   const response = await fetch("/actions", {
     method: "POST",
     headers: { "content-type": "application/json" },
