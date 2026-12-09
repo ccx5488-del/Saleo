@@ -8,9 +8,12 @@ import { Capacitor } from "@capacitor/core";
  * bundled in the APK).
  */
 export function isSaleoAndroidRuntime(): boolean {
+  let capacitorPlatform = "unknown";
+  let capacitorNative = false;
   try {
-    if (Capacitor.getPlatform() === "android") return true;
-    if (Capacitor.isNativePlatform() && Capacitor.getPlatform() === "android") return true;
+    capacitorPlatform = Capacitor.getPlatform();
+    capacitorNative = Capacitor.isNativePlatform();
+    if (capacitorPlatform === "android") return true;
   } catch {
     // Fall through to the packaged-WebView check below.
   }
@@ -19,5 +22,15 @@ export function isSaleoAndroidRuntime(): boolean {
   const localWebView =
     window.location.hostname === "localhost" ||
     window.location.hostname === "127.0.0.1";
-  return localWebView && /Android/i.test(window.navigator.userAgent);
+  const androidUserAgent = /Android/i.test(window.navigator.userAgent);
+  const packagedAndroid = localWebView && androidUserAgent;
+  console.info("[SALEO_BOOT_PLATFORM]", JSON.stringify({
+    capacitorPlatform,
+    capacitorNative,
+    hostname: window.location.hostname,
+    protocol: window.location.protocol,
+    androidUserAgent,
+    packagedAndroid,
+  }));
+  return packagedAndroid;
 }
