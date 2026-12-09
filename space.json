@@ -1,0 +1,9 @@
+{
+  "description": "A server-synced sales management app for shops, with owner subscriptions, manager and cashier roles, self-updating clients over the internet, and an owner-only AI assistant to modify features.",
+  "entry": "client/dist/index.html",
+  "managedCronJobs": [],
+  "name": "Saleo — ساليو",
+  "platformVersion": 31,
+  "runtime": "typescript",
+  "slug": "brnmj-mby-t-nskh-lkhdm"
+}

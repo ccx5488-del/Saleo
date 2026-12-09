@@ -1,0 +1,10 @@
+# Muse SDK references
+client/src/main.tsx:1:import { spaceQueryClient } from "@hatch/space-sdk/client";
+client/src/App.tsx:26:import { actionFields } from "@hatch/space-sdk/fields" with { type: "macro" };
+client/src/api.ts:10:import { createActionClient } from "@hatch/space-sdk/client";
+client/src/api.ts:90:// They are also available directly from "@hatch/space-sdk/client".
+client/src/api.ts:91:export type { ApiRequest, ApiResponse } from "@hatch/space-sdk/client";
+client/build.mjs:4:// production-mode React bundle. See @hatch/space-sdk/build for the
+client/build.mjs:8:import { buildClient } from "@hatch/space-sdk/build";
+server/src/actions.ts:1:import { defineAction, z, type ActionsModule, type Ctx } from "@hatch/space-sdk";
+package.json:14:    "@hatch/space-sdk": "file:/opt/hatch/skills/spaces/ts-runtime/dist/space-sdk.tgz",
