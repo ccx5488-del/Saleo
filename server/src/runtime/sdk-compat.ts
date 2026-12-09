@@ -3,7 +3,7 @@ import { z } from "zod";
 
 export { z };
 export type ActionContext = {
-  db: <T>() => any;
+  db<T>(): any;
   invalidateQueries: () => void;
   inference: { complete: (input: any) => Promise<any> };
 };
