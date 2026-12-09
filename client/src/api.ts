@@ -12,16 +12,19 @@ let currentSessionToken = "";
 export function setSessionToken(token: string): void { currentSessionToken = token; }
 
 type ActionMap = typeof Actions;
-export type ApiRequest<TName extends keyof ActionMap> = Parameters<ActionMap[TName]["handler"]>[1];
-export type ApiResponse<TName extends keyof ActionMap> = Awaited<ReturnType<ActionMap[TName]["handler"]>>;
+type RemoveSessionToken<T> = T extends object ? Omit<T, "sessionToken"> : T;
+export type ApiRequest<TName extends keyof ActionMap> = RemoveSessionToken<Parameters<ActionMap[TName]["handler"]>[1]>;
+export type ApiResponse<TApi, TName extends keyof ActionMap> = TApi extends unknown
+  ? Awaited<ReturnType<ActionMap[TName]["handler"]>>
+  : never;
 
-async function callAction<TName extends keyof ActionMap>(name: TName, args: ApiRequest<TName>): Promise<ApiResponse<TName>> {
+async function callAction<TName extends keyof ActionMap>(name: TName, args: ApiRequest<TName>): Promise<ApiResponse<typeof api, TName>> {
   const actionArgs = {
     ...(currentSessionToken ? { sessionToken: currentSessionToken } : {}),
     ...(args as object),
   };
   if (isNative()) {
-    return await dispatchLocalAction(name as string, actionArgs) as ApiResponse<TName>;
+    return await dispatchLocalAction(name as string, actionArgs) as ApiResponse<typeof api, TName>;
   }
 
   const response = await fetch("/actions", {
@@ -29,14 +32,14 @@ async function callAction<TName extends keyof ActionMap>(name: TName, args: ApiR
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ action: name, args: actionArgs }),
   });
-  const payload = await response.json() as ApiResponse<TName> & { error?: string };
+  const payload = await response.json() as ApiResponse<typeof api, TName> & { error?: string };
   if (!response.ok || (payload && typeof payload === "object" && "error" in payload)) {
     throw new Error(payload?.error ?? `Server error (${response.status})`);
   }
   return payload;
 }
 
-export const api = new Proxy({} as { [K in keyof ActionMap]: (args: ApiRequest<K>) => Promise<ApiResponse<K>> }, {
+export const api = new Proxy({} as { [K in keyof ActionMap]: (args: ApiRequest<K>) => Promise<ApiResponse<typeof api, K>> }, {
   get(_target, prop) {
     if (typeof prop !== "string") return undefined;
     return (args: unknown = {}) => callAction(prop as keyof ActionMap, args as ApiRequest<keyof ActionMap>);
