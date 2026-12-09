@@ -1,9 +1,10 @@
 /** Small, project-owned replacement for the Muse action-definition contract. */
 import { z } from "zod";
+import type { BunSQLiteDatabase } from "drizzle-orm/bun-sqlite";
 
 export { z };
 export type ActionContext = {
-  db<T>(): any;
+  db<T extends Record<string, unknown>>(): BunSQLiteDatabase<T>;
   invalidateQueries: () => void;
   inference: { complete: (input: any) => Promise<any> };
 };
