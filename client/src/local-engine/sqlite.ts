@@ -1,10 +1,9 @@
 /**
  * Native SQLite foundation for SALEO's Android-local runtime.
  *
- * This module owns the device-local database connection. It deliberately
- * does not silently fall back to a remote server: callers must initialize
- * it and use the returned connection. Action dispatch is wired in a later
- * migration step after the complete action layer is made runtime-portable.
+ * This module owns the durable, app-private Android database connection.
+ * It initializes the shared schema before exposing the connection to the
+ * local action dispatcher and never silently falls back to a remote server.
  */
 import { Capacitor } from "@capacitor/core";
 import { ensureLocalSchema } from "./schema-init";
