@@ -28,6 +28,7 @@ function columnDefinition(column: {
     definition += " PRIMARY KEY AUTOINCREMENT";
   } else if (includePrimary && column.primary) {
     definition += " PRIMARY KEY";
+    if (column.notNull) definition += " NOT NULL";
   } else if (column.notNull) {
     definition += " NOT NULL";
   }
