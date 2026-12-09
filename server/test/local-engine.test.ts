@@ -35,6 +35,7 @@ describe("SALEO local SQLite schema", () => {
     expect(creates.length).toBe(Object.values(schema).length);
     expect(db.statements.at(-1)).toBe("PRAGMA user_version = 1");
     expect(creates.some((sql) => sql.includes('"users"'))).toBe(true);
+    expect(creates.find((sql) => sql.includes('"meta"'))).toContain('"key" TEXT PRIMARY KEY NOT NULL');
     expect(creates.some((sql) => sql.includes('"invoices"'))).toBe(true);
     expect(creates.some((sql) => sql.includes('"credit_installments"'))).toBe(true);
   });
