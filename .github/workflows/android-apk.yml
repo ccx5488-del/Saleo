@@ -16,7 +16,7 @@ jobs:
           distribution: temurin
           java-version: '21'
       - uses: android-actions/setup-android@v3
-      - run: bun install --frozen-lockfile
+      - run: bun install
       - run: bun run build
       - run: bunx cap add android
       - run: bunx cap sync android
