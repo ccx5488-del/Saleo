@@ -2,7 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { randomBytes, scrypt as scryptCallback } from "node:crypto";
 import { promisify } from "node:util";
-import { scrypt } from "scrypt-js";
+import scryptModule from "scrypt-js";
+const { scrypt } = scryptModule;
 import { readFile } from "node:fs/promises";
 
 const nodeScrypt = promisify(scryptCallback);
