@@ -2,7 +2,7 @@
  * Zod validation remains authoritative; empty hints keep forms functional
  * without shipping a compiler macro or server implementation into the UI.
  */
-type FieldHint = Record<string, never>;
+type FieldHint = Record<string, any>;
 type ActionFieldHints<T> = {
   [K in keyof T]: Record<string, FieldHint>;
 };
