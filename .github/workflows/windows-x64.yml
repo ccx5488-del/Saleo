@@ -33,18 +33,26 @@ jobs:
           Copy-Item dist/saleo-server.exe dist/package/saleo-server.exe
           @'
           @echo off
+          setlocal
           cd /d "%~dp0"
           if not exist data mkdir data
           set PORT=8787
           set SALEO_DATABASE_PATH=./data/saleo.sqlite
-          start "" http://127.0.0.1:8787
-          saleo-server.exe
+          start "SALEO Local Server" /min "%~dp0saleo-server.exe"
+          powershell -NoProfile -ExecutionPolicy Bypass -Command "$ready=$false; for($i=0; $i -lt 30; $i++){ try { $r=Invoke-RestMethod -Uri 'http://127.0.0.1:8787/health' -TimeoutSec 2; if($r.ok -eq $true){$ready=$true; break} } catch {}; Start-Sleep -Seconds 1 }; if($ready){ Start-Process 'http://127.0.0.1:8787' }"
+          if errorlevel 1 echo تعذر تشغيل ساليو. تأكد أن المنفذ 8787 غير مستخدم.
+          echo إذا لم يفتح البرنامج تلقائياً افتح http://127.0.0.1:8787
+          echo اترك خادم SALEO يعمل أثناء استخدام البرنامج.
+          pause
           '@ | Set-Content -Encoding ASCII dist/package/تشغيل-SALEO.bat
           @'
           SALEO Windows x64 portable build.
-          Run تشغيل-SALEO.bat and keep this folder in place.
-          Data is stored in the data folder.
-          Open http://127.0.0.1:8787 in your browser.
+          1. Extract the whole ZIP to a permanent folder.
+          2. Run تشغيل-SALEO.bat.
+          3. The launcher starts the local server, waits for /health, then opens the app.
+          4. Keep the SALEO server running while using the app.
+          Database files are stored in the data folder. Back up this folder regularly.
+          This package is for Windows 64-bit. It does not require an external server URL.
           '@ | Set-Content -Encoding UTF8 dist/package/README.txt
       - uses: actions/upload-artifact@v4
         with:
