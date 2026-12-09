@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: saleo-server
+    runtime: docker
+    plan: starter
+    healthCheckPath: /health
+    envVars:
+      - key: PORT
+        value: "10000"
+      - key: SALEO_DATABASE_PATH
+        value: /app/data/saleo.sqlite
+    disk:
+      name: saleo-data
+      mountPath: /app/data
+      sizeGB: 1
