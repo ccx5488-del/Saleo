@@ -1,7 +1,7 @@
 import { Database } from "bun:sqlite";
 import { mkdirSync } from "node:fs";
 import { dirname } from "node:path";
-import { drizzle } from "drizzle-orm/bun-sqlite";
+import { drizzle, type BunSQLiteDatabase } from "drizzle-orm/bun-sqlite";
 import * as schema from "./schema";
 import { Actions } from "./actions";
 import type { ActionContext } from "./runtime/sdk-compat";
@@ -24,7 +24,7 @@ const db = drizzle(sqlite, { schema });
 
 
 const ctx: ActionContext = {
-  db: <T>() => db as T,
+  db: <T extends Record<string, unknown>>() => db as unknown as BunSQLiteDatabase<T>,
   invalidateQueries: () => {},
   inference: {
     complete: async () => {
