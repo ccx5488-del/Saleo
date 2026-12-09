@@ -7,6 +7,7 @@
  * migration step after the complete action layer is made runtime-portable.
  */
 import { Capacitor } from "@capacitor/core";
+import { ensureLocalSchema } from "./schema-init";
 import {
   CapacitorSQLite,
   SQLiteConnection,
@@ -46,7 +47,9 @@ export async function openLocalDatabase(): Promise<SQLiteDBConnection> {
           );
 
       if (!(await db.isDBOpen()).result) await db.open();
-      await db.execute("PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;");
+      await db.execute("PRAGMA foreign_keys = ON;");
+      await db.execute("PRAGMA busy_timeout = 5000;");
+      await ensureLocalSchema(db);
       connection = db;
       return db;
     } catch (error) {
