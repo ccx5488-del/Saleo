@@ -4,9 +4,6 @@ on:
   push:
     branches:
       - saleo-local-desktop-bootstrap
-  pull_request:
-    branches:
-      - android-local-engine
   workflow_dispatch:
 
 permissions:
