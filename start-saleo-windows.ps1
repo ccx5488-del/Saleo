@@ -14,6 +14,10 @@ Write-Host "SALEO: بناء واجهة البرنامج والخادم..."
 bun run build
 if ($LASTEXITCODE -ne 0) { throw "فشل بناء المشروع؛ لم يتم تشغيل نسخة غير مكتملة." }
 
+Write-Host "SALEO: تجهيز قاعدة البيانات المحلية..."
+bun run db:push
+if ($LASTEXITCODE -ne 0) { throw "فشل تجهيز قاعدة البيانات؛ لم يتم تشغيل البرنامج." }
+
 $dataRoot = Join-Path $env:LOCALAPPDATA "SALEO\data"
 New-Item -ItemType Directory -Force -Path $dataRoot | Out-Null
 $env:SALEO_DATABASE_PATH = Join-Path $dataRoot "saleo.sqlite"
