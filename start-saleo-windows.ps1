@@ -16,7 +16,7 @@ if ($LASTEXITCODE -ne 0) { throw "فشل بناء المشروع؛ لم يتم �
 
 $dataRoot = Join-Path $env:LOCALAPPDATA "SALEO\data"
 New-Item -ItemType Directory -Force -Path $dataRoot | Out-Null
-$env:SALEO_DATABASE_PATH = Join-Path $dataRoot "s चुaleo.sqlite"
+$env:SALEO_DATABASE_PATH = Join-Path $dataRoot "saleo.sqlite"
 $env:PORT = "8787"
 
 $server = Start-Process -FilePath "bun" -ArgumentList @("run", "start") -WorkingDirectory $root -PassThru -WindowStyle Hidden
