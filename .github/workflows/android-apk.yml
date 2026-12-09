@@ -54,6 +54,14 @@ jobs:
             if [ "$attempt" -lt 3 ]; then sleep 30; fi
           done
           exit 1
+      - name: Run security tests
+        run: bun run test:security
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SALEO-Android-debug-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
       - name: Smoke test local SQLite startup on Android emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -77,11 +85,3 @@ jobs:
             adb shell monkey -p com.saleo.app 1
             sleep 8
             adb shell run-as com.saleo.app test -s databases/saleo_localSQLite.db
-      - name: Run security tests
-        run: bun run test:security
-      - uses: actions/upload-artifact@v4
-        with:
-          name: SALEO-Android-debug-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
-          retention-days: 14
