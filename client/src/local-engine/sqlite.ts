@@ -5,7 +5,7 @@
  * It initializes the shared schema before exposing the connection to the
  * local action dispatcher and never silently falls back to a remote server.
  */
-import { Capacitor } from "@capacitor/core";
+import { isSaleoAndroidRuntime } from "../platform";
 import { ensureLocalSchema } from "./schema-init";
 import {
   CapacitorSQLite,
@@ -21,7 +21,7 @@ let connection: SQLiteDBConnection | null = null;
 let opening: Promise<SQLiteDBConnection> | null = null;
 
 export function isLocalEnginePlatform(): boolean {
-  return Capacitor.isNativePlatform() && Capacitor.getPlatform() === "android";
+  return isSaleoAndroidRuntime();
 }
 
 export async function openLocalDatabase(): Promise<SQLiteDBConnection> {
