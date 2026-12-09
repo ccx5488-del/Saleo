@@ -1,4 +1,4 @@
-import type { Actions } from "../../server/src/actions";
+import { Actions } from "../../server/src/actions";
 import { Capacitor } from "@capacitor/core";
 import { dispatchLocalAction } from "./local-engine/dispatcher";
 
@@ -11,16 +11,17 @@ function isNative(): boolean { try { return Capacitor.isNativePlatform(); } catc
 let currentSessionToken = "";
 export function setSessionToken(token: string): void { currentSessionToken = token; }
 
-export type ApiRequest<TName extends keyof Actions> = Parameters<Actions[TName]["handler"]>[1];
-export type ApiResponse<TApi, TName extends keyof Actions> = Awaited<ReturnType<Actions[TName]["handler"]>>;
+type ActionMap = typeof Actions;
+export type ApiRequest<TName extends keyof ActionMap> = Parameters<ActionMap[TName]["handler"]>[1];
+export type ApiResponse<TName extends keyof ActionMap> = Awaited<ReturnType<ActionMap[TName]["handler"]>>;
 
-async function callAction<TName extends keyof Actions>(name: TName, args: ApiRequest<TName>): Promise<ApiResponse<typeof api, TName>> {
+async function callAction<TName extends keyof ActionMap>(name: TName, args: ApiRequest<TName>): Promise<ApiResponse<TName>> {
   const actionArgs = {
     ...(currentSessionToken ? { sessionToken: currentSessionToken } : {}),
     ...(args as object),
   };
   if (isNative()) {
-    return await dispatchLocalAction(name as string, actionArgs) as ApiResponse<typeof api, TName>;
+    return await dispatchLocalAction(name as string, actionArgs) as ApiResponse<TName>;
   }
 
   const response = await fetch("/actions", {
@@ -28,14 +29,14 @@ async function callAction<TName extends keyof Actions>(name: TName, args: ApiReq
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ action: name, args: actionArgs }),
   });
-  const payload = await response.json() as ApiResponse<typeof api, TName> & { error?: string };
+  const payload = await response.json() as ApiResponse<TName> & { error?: string };
   if (!response.ok || (payload && typeof payload === "object" && "error" in payload)) {
     throw new Error(payload?.error ?? `Server error (${response.status})`);
   }
   return payload;
 }
 
-export const api = new Proxy({} as { [K in keyof Actions]: (args: ApiRequest<K>) => Promise<ApiResponse<typeof api, K>> }, {
+export const api = new Proxy({} as { [K in keyof ActionMap]: (args: ApiRequest<K>) => Promise<ApiResponse<K>> }, {
   get(_target, prop) {
     if (typeof prop !== "string") return undefined;
     return (args: unknown = {}) => callAction(prop as keyof Actions, args as ApiRequest<typeof prop>);
