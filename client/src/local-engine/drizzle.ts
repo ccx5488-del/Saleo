@@ -8,9 +8,9 @@ type BindValue = string | number | null | Blob;
 /**
  * Create the Drizzle instance used by the on-device action runtime.
  *
- * The callback intentionally distinguishes reads from writes: Capacitor
- * SQLite's query() is used for SELECT statements and run() for mutations.
- * No HTTP endpoint, URL, or remote database is involved.
+ * SELECT/EXPLAIN statements must use Capacitor SQLite query(), while
+ * mutations use run(). This prevents Android SQLite from rejecting a
+ * row-returning query sent through SQLiteDatabase.execSQL().
  */
 export async function createLocalDrizzle(
   connection?: SQLiteDBConnection,
@@ -20,7 +20,12 @@ export async function createLocalDrizzle(
   return drizzle(
     async (query, params, method) => {
       const values = params as BindValue[];
-      if (method === "run") {
+      const normalized = query
+        .replace(/^\s*(?:\/\*[\s\S]*?\*\/\s*)*/, "")
+        .trimStart();
+      const returnsRows = /^(?:SELECT|EXPLAIN)\b/i.test(normalized);
+
+      if (method === "run" && !returnsRows) {
         await db.run(query, values);
         return { rows: [] };
       }
