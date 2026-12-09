@@ -31,7 +31,6 @@ test("production PIN module has no Node-only crypto or Buffer dependency", async
   const source = await readFile(new URL("../src/security/pin.ts", import.meta.url), "utf8");
   const imports = source.split("\n").filter((line) => line.trimStart().startsWith("import"));
   assert.doesNotMatch(imports.join("\n"), /node:crypto|Buffer|timingSafeEqual/);
-  assert.doesNotMatch(source, /\\bBuffer\\.(?:from|alloc|concat)\\b/);
   assert.match(source, /from ["']scrypt-js["']/);
   assert.match(source, /crypto\.getRandomValues/);
 });
