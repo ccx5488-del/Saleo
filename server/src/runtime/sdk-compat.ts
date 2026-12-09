@@ -6,7 +6,7 @@ export { z };
 export type ActionContext = {
   db<T extends Record<string, unknown>>(): BunSQLiteDatabase<T>;
   invalidateQueries: () => void;
-  inference: { complete: (input: any) => Promise<any> };
+  inference: { complete: (input: string, options?: { schema?: z.ZodType }) => Promise<any> };
 };
 export type Ctx = ActionContext;
 
