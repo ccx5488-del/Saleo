@@ -68,3 +68,8 @@ export async function dispatchLocalAction(
   }
   return safeResult;
 }
+
+/** Prepare the native database and schema before the first app screen mounts. */
+export async function initializeLocalEngine(): Promise<void> {
+  await getActionContext();
+}
