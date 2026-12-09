@@ -20,7 +20,7 @@ function createTableSql(table: (typeof schema)[keyof typeof schema]): string {
   const config = getTableConfig(table as never);
   const definitions = config.columns.map((column) => {
     let definition = `${quoteIdentifier(column.name)} ${column.getSQLType()}`;
-    if (column.primary && column.autoIncrement) {
+    if (column.primary && column.getSQLType().toLowerCase() === "integer") {
       definition += " PRIMARY KEY AUTOINCREMENT";
     } else {
       if (column.primary) definition += " PRIMARY KEY";
