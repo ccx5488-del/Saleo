@@ -2,6 +2,7 @@ import { Database } from "bun:sqlite";
 import { mkdirSync } from "node:fs";
 import { dirname } from "node:path";
 import { drizzle } from "drizzle-orm/bun-sqlite";
+import { migrate } from "drizzle-orm/bun-sqlite/migrator";
 import * as schema from "./schema";
 import { Actions } from "./actions";
 import type { ActionContext } from "./runtime/sdk-compat";
@@ -19,6 +20,17 @@ mkdirSync(dirname(databasePath), { recursive: true });
 const sqlite = new Database(databasePath, { create: true, strict: true });
 sqlite.exec("PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;");
 const db = drizzle(sqlite, { schema });
+// Apply the packaged Drizzle migrations before accepting requests. This keeps
+// fresh portable installs usable without a separate manual database command.
+const migrationsFolder = Bun.env.SALEO_MIGRATIONS_FOLDER ?? "./drizzle";
+try {
+  migrate(db, { migrationsFolder });
+  console.log(`SALEO database migrations applied from ${migrationsFolder}`);
+} catch (error) {
+  console.error("SALEO database migration failed:", error);
+  sqlite.close();
+  process.exit(1);
+}
 
 const ctx: ActionContext = {
   db: <T>() => db as T,
