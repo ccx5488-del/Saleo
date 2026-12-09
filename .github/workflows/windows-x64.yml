@@ -19,6 +19,8 @@ jobs:
           bun-version: 1.4.5
       - name: Install dependencies
         run: bun install
+      - name: Generate SQLite migrations
+        run: bunx drizzle-kit generate --name=init
       - name: Build client
         run: bun run build:client
       - name: Compile server for Windows x64
@@ -31,6 +33,7 @@ jobs:
           Copy-Item client/index.html dist/package/client/index.html
           Copy-Item client/dist dist/package/client/dist -Recurse
           Copy-Item dist/saleo-server.exe dist/package/saleo-server.exe
+          Copy-Item drizzle dist/package/drizzle -Recurse
           @'
           @echo off
           setlocal
@@ -51,6 +54,7 @@ jobs:
           2. Run تشغيل-SALEO.bat.
           3. The launcher starts the local server, waits for /health, then opens the app.
           4. Keep the SALEO server running while using the app.
+          5. On first launch, SALEO creates its SQLite tables automatically.
           Database files are stored in the data folder. Back up this folder regularly.
           This package is for Windows 64-bit. It does not require an external server URL.
           '@ | Set-Content -Encoding UTF8 dist/package/README.txt
