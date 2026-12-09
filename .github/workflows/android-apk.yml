@@ -25,6 +25,7 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
+          cache: gradle
       - uses: android-actions/setup-android@v3
         with:
           packages: "platform-tools platforms;android-35 build-tools;35.0.0"
@@ -37,7 +38,14 @@ jobs:
       - name: Sync Capacitor plugins
         run: bunx cap sync android
       - name: Build APK
-        run: cd android && ./gradlew assembleDebug --no-daemon
+        run: |
+          cd android
+          chmod +x gradlew
+          for attempt in 1 2 3; do
+            ./gradlew assembleDebug --no-daemon --max-workers=2 && exit 0
+            if [ "$attempt" -lt 3 ]; then sleep 30; fi
+          done
+          exit 1
       - name: Run security tests
         run: bun run test:security
       - uses: actions/upload-artifact@v4
