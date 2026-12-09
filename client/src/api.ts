@@ -12,8 +12,10 @@ let currentSessionToken = "";
 export function setSessionToken(token: string): void { currentSessionToken = token; }
 
 type ActionMap = typeof Actions;
-type RemoveSessionToken<T> = T extends object ? Omit<T, "sessionToken"> : T;
-export type ApiRequest<TName extends keyof ActionMap> = RemoveSessionToken<Parameters<ActionMap[TName]["handler"]>[1]>;
+type OptionalSessionToken<T> = T extends { sessionToken: infer Token }
+  ? Omit<T, "sessionToken"> & { sessionToken?: Token }
+  : T;
+export type ApiRequest<TName extends keyof ActionMap> = OptionalSessionToken<Parameters<ActionMap[TName]["handler"]>[1]>;
 export type ApiResponse<TApi, TName extends keyof ActionMap> = TApi extends unknown
   ? Awaited<ReturnType<ActionMap[TName]["handler"]>>
   : never;
