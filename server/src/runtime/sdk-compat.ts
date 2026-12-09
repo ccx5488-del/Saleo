@@ -8,13 +8,25 @@ export type ActionContext = {
   inference: { complete: (input: any) => Promise<any> };
 };
 export type Ctx = ActionContext;
-export type ActionDefinition = {
+
+export type ActionDefinition<
+  TRequest extends z.ZodType = z.ZodType,
+  TResponse extends z.ZodType = z.ZodType,
+> = {
   description: string;
-  request: z.ZodType;
-  response: z.ZodType;
-  handler: (ctx: ActionContext, args: any) => Promise<any> | any;
+  request: TRequest;
+  response: TResponse;
+  handler: (
+    ctx: ActionContext,
+    args: z.infer<TRequest>,
+  ) => Promise<z.infer<TResponse>> | z.infer<TResponse>;
 };
-export function defineAction<T extends ActionDefinition>(definition: T): T {
+
+export function defineAction<
+  TRequest extends z.ZodType,
+  TResponse extends z.ZodType,
+>(definition: ActionDefinition<TRequest, TResponse>): ActionDefinition<TRequest, TResponse> {
   return definition;
 }
-export type ActionsModule = Record<string, ActionDefinition>;
+
+export type ActionsModule = Record<string, ActionDefinition<any, any>>;
