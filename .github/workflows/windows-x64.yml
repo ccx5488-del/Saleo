@@ -1,0 +1,52 @@
+name: SALEO Windows x64 Portable
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'client/**'
+      - 'server/**'
+      - 'package.json'
+      - 'bun.lock*'
+      - '.github/workflows/windows-x64.yml'
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+      - name: Install dependencies
+        run: bun install
+      - name: Build client
+        run: bun run build:client
+      - name: Compile server for Windows x64
+        run: bun build --compile --target=bun-windows-x64 ./server/src/index.ts --outfile ./dist/saleo-server.exe
+      - name: Assemble portable package
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist/package/client | Out-Null
+          New-Item -ItemType Directory -Force -Path dist/package/data | Out-Null
+          Copy-Item client/index.html dist/package/client/index.html
+          Copy-Item client/dist dist/package/client/dist -Recurse
+          Copy-Item dist/saleo-server.exe dist/package/saleo-server.exe
+          @'
+          @echo off
+          cd /d "%~dp0"
+          if not exist data mkdir data
+          set PORT=8787
+          set SALEO_DATABASE_PATH=./data/saleo.sqlite
+          start "" http://127.0.0.1:8787
+          saleo-server.exe
+          '@ | Set-Content -Encoding ASCII dist/package/تشغيل-SALEO.bat
+          @'
+          SALEO Windows x64 portable build.
+          Run تشغيل-SALEO.bat and keep this folder in place.
+          Data is stored in the data folder.
+          Open http://127.0.0.1:8787 in your browser.
+          '@ | Set-Content -Encoding UTF8 dist/package/README.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SALEO-Windows-x64-Portable
+          path: dist/package/**
