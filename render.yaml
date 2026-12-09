@@ -9,6 +9,8 @@ services:
         value: "10000"
       - key: SALEO_DATABASE_PATH
         value: /app/data/saleo.sqlite
+      - key: SALEO_CORS_ORIGIN
+        sync: false
     disk:
       name: saleo-data
       mountPath: /app/data

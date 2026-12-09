@@ -25,7 +25,8 @@
     "react": "19.2.5",
     "react-dom": "19.2.5",
     "recharts": "2.15.3",
-    "zod": "4.4.3"
+    "zod": "4.4.3",
+    "@capacitor-community/sqlite": "^7.0.0"
   },
   "devDependencies": {
     "@types/bun": "1.4.2",
