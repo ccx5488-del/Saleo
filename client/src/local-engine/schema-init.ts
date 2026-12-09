@@ -47,15 +47,9 @@ export async function ensureLocalSchema(db: SQLiteDBConnection): Promise<void> {
   }
   if (currentVersion === SCHEMA_VERSION) return;
 
-  await db.execute("BEGIN IMMEDIATE");
-  try {
-    for (const value of Object.values(schema)) {
-      await db.execute(createTableSql(value as never));
-    }
-    await db.execute(`PRAGMA user_version = ${SCHEMA_VERSION}`);
-    await db.execute("COMMIT");
-  } catch (error) {
-    await db.execute("ROLLBACK");
-    throw error;
+  // Idempotent DDL makes an interrupted first launch safely retryable.
+  for (const value of Object.values(schema)) {
+    await db.execute(createTableSql(value as never));
   }
+  await db.execute(`PRAGMA user_version = ${SCHEMA_VERSION}`);
 }
