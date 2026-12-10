@@ -1,29 +1,30 @@
-# SALEO local desktop bootstrap
+# SALEO — التشغيل المحلي والخادم المركزي
 
-## What this adds
+## 1) المحرك المحلي — الأساس ولا يحتاج إنترنت
 
-- A Windows launcher for the existing Bun + SQLite server.
-- Builds the client and server before launching; it refuses to start if the build fails.
-- Stores the SQLite database under `%LOCALAPPDATA%\SALEO\data\saleo.sqlite`, outside the source folder, so replacing application files does not overwrite the database.
-- Opens the local app at `http://127.0.0.1:8787/`. The desktop browser uses the same-origin `/actions` API and does not ask for a server URL.
+- **Android:** قاعدة SQLite داخل مساحة التطبيق الخاصة، ويُنفَّذ من خلالها نفس منطق العمليات محليًا. لا يحتاج رابط خادم ولا اتصالًا بالإنترنت لتسجيل الدخول والبيع والمشتريات والمخزون والحسابات والطباعة بعد تثبيت التطبيق.
+- **Windows 10/11 x64:** حزمة محمولة تشغّل خادم Bun محليًا على الجهاز وتخزن قاعدة البيانات في مجلد data بجوار الحزمة. لا تحتاج إلى عنوان خادم خارجي.
+- قاعدة كل جهاز محلية ومستقلة. لا تُحذف قاعدة البيانات عند تحديث ملفات التطبيق.
 
-## Important scope and limitations
+## 2) الخادم المركزي — خدمات الإدارة عبر الإنترنت
 
-This is a local desktop bootstrap, not a completed Android embedded-server implementation. The current Android app still requires a central server URL because the backend uses Bun's `bun:sqlite` runtime and is not packaged as an Android native service. Do not install this branch as a final APK or claim offline Android support.
+- خدمة مركزية منفصلة على Render، مصدرها هذا المستودع وملف `render.yaml`.
+- يحتفظ الخادم المركزي بقاعدة بيانات مستقلة على قرص دائم، ويُستخدم لخدمات الإدارة العامة مثل إدارة الاشتراكات والرسائل والإصدارات.
+- الخادم المركزي ليس شرطًا لتشغيل البيع أو الحسابات أو بقية العمل المحلي.
+- تم إعداد Blueprint باسم SALEO-Central، لكن Render أوقف التخطيط برسالة `need_payment_info` لأن مساحة Render لا تحتوي على بيانات فوترة. لم يتم إنشاء الخدمة أو تحميل بيانات دفع.
+- يلزم إضافة وسيلة الدفع إلى مساحة Render حتى يمكن تطبيق الخطة الحالية (Starter + قرص دائم). لن أستبدلها بتخزين مجاني مؤقت يعرّض بيانات الإدارة للفقد.
 
-The launcher requires Bun and PowerShell. It is intended for supported modern Windows versions; Windows 7 compatibility is not claimed. A first launch needs internet access to download npm packages. After dependencies are installed, the application database is local and the server itself does not require internet access.
+## 3) المزامنة بين المحلي والمركزي
 
-## Launch
+قواعد البيانات المحلية والمركزية منفصلة حاليًا. طابور مزامنة العمليات وواجهة مراقبة/إدارة المزامنة لم يُعتمدا بعد كميزة مكتملة؛ لذلك لا تعتبر النسخة الحالية مزامنة تلقائية بين الأجهزة. لا تُرسل بيانات البيع المحلية إلى الإنترنت تلقائيًا.
 
-Run `Start-SALEO.bat`. The script installs dependencies, builds the app, starts the local server, checks `/health`, and opens the browser.
+## 4) بناء Windows
 
-## Data safety
+يشغّل GitHub Actions بناء Windows x64 تلقائيًا عند تحديث فرع `saleo-local-desktop-bootstrap`، ويُنتج حزمة ZIP محمولة. لا يحتاج جهاز المستخدم إلى تثبيت Bun؛ Bun يُجهَّز داخل عملية البناء.
 
-Back up `%LOCALAPPDATA%\SALEO\data\saleo.sqlite` (and its SQLite WAL/SHM files only after the app is stopped). Never delete this folder when updating the application.
+## 5) البيانات والنسخ الاحتياطي
 
-## Not yet delivered
-
-- Android embedded local backend / SQLite migration.
-- Multi-device internet sync and a durable hosted server.
-- Verified APK and Windows installer artifacts.
-- Automated build/test results for this branch.
+- Android: بيانات التطبيق في قاعدة SQLite الخاصة بالتطبيق.
+- Windows: قاعدة البيانات داخل مجلد `data` في حزمة SALEO.
+- الخادم المركزي: قاعدة البيانات على القرص الدائم `/app/data`.
+- احتفظ بنسخة احتياطية دورية من كل قاعدة بيانات على حدة. لا تنسخ ملفات SQLite أثناء تشغيل التطبيق إلا باستخدام آلية نسخ احتياطي سليمة.
