@@ -2,12 +2,16 @@ name: SALEO Windows x64 Portable
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, saleo-local-desktop-bootstrap]
     paths:
       - 'client/**'
       - 'server/**'
       - 'package.json'
       - 'bun.lock*'
+      - 'Dockerfile'
+      - 'render.yaml'
+      - 'start-saleo-windows.ps1'
+      - 'Start-SALEO.bat'
       - '.github/workflows/windows-x64.yml'
 jobs:
   windows:
