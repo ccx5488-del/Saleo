@@ -76,7 +76,21 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -no-audio -no-boot-anim -camera-back none -camera-front none
           script: |
-            adb install android/app/build/outputs/apk/debug/app-debug.apk
+            adb wait-for-device
+            for attempt in 1 2 3 4 5; do
+              if adb shell cmd package list packages >/dev/null 2>&1 && adb install -r android/app/build/outputs/apk/debug/app-debug.apk; then
+                break
+              fi
+              if [ "$attempt" -eq 5 ]; then
+                echo "Android package manager did not become available after 5 attempts"
+                adb devices -l || true
+                adb logcat -d -t 2000 | tail -300 || true
+                exit 1
+              fi
+              echo "Android package manager not ready; retry $attempt/5"
+              sleep 15
+              adb wait-for-device
+            done
             adb shell am start -n com.saleo.app/.MainActivity
             sleep 90
             echo "=== Android WebView provider ==="
