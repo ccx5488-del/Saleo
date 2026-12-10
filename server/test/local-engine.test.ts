@@ -2,6 +2,7 @@ import { describe, expect, it } from "bun:test";
 import { getTableConfig } from "drizzle-orm/sqlite-core";
 import * as schema from "../src/schema";
 import { ensureLocalSchema } from "../../client/src/local-engine/schema-init";
+import { createLocalDrizzle } from "../../client/src/local-engine/drizzle";
 
 function mockDatabase(version: number, missingColumn?: { table: string; column: string }) {
   const statements: string[] = [];
@@ -48,4 +49,27 @@ describe("SALEO local SQLite schema", () => {
     );
     expect(db.statements.some((sql) => sql.startsWith("DROP TABLE"))).toBe(false);
   });
+  it("routes rowless INSERT statements through Capacitor run(), not query()", async () => {
+    const calls: { method: string; sql: string }[] = [];
+    const connection = {
+      async run(sql: string) {
+        calls.push({ method: "run", sql });
+        return { changes: { changes: 1 } };
+      },
+      async query(sql: string) {
+        calls.push({ method: "query", sql });
+        return { values: [] };
+      },
+    };
+    const db = await createLocalDrizzle(connection as never);
+    await db.insert(schema.featureFlags).values({
+      key: "pos",
+      label: "نقطة البيع",
+      enabled: 1,
+    });
+    expect(calls).toHaveLength(1);
+    expect(calls[0].method).toBe("run");
+    expect(calls[0].sql.trimStart().toUpperCase()).toStartWith("INSERT");
+  });
+
 });
