@@ -5,7 +5,7 @@ const result = await Bun.build({
   target: "browser",
   minify: true,
   sourcemap: "external",
-  splitting: true,
+  splitting: false,
   naming: "[name].[ext]",
 });
 if (!result.success) {
