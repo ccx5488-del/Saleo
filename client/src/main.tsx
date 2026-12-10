@@ -1,11 +1,11 @@
 import { saleoQueryClient } from "./query-client";
 import { isSaleoAndroidRuntime } from "./platform";
-import { initializeLocalEngine } from "./local-engine/dispatcher";
 import { QueryClientProvider } from "@tanstack/react-query";
-import { StrictMode, useEffect, useState } from "react";
+import { StrictMode, Suspense, lazy, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { App } from "./App";
 import "./theme.css";
+
+const App = lazy(() => import("./App").then((module) => ({ default: module.App })));
 
 function AppBootstrap() {
   const [ready, setReady] = useState(false);
@@ -14,21 +14,20 @@ function AppBootstrap() {
   useEffect(() => {
     let active = true;
     let native = false;
-    try {
-      native = isSaleoAndroidRuntime();
-    } catch {
-      native = false;
-    }
+    try { native = isSaleoAndroidRuntime(); } catch { native = false; }
 
-    console.info("[SALEO_BOOT] bootstrap started", { native, href: window.location.href, userAgent: window.navigator.userAgent });
+    console.info("[SALEO_BOOT] bootstrap started", {
+      native, href: window.location.href, userAgent: window.navigator.userAgent,
+    });
 
     if (!native) {
       setReady(true);
       return () => { active = false; };
     }
 
-    console.info("[SALEO_BOOT] initializing local SQLite engine");
-    void initializeLocalEngine()
+    console.info("[SALEO_BOOT] loading local engine");
+    void import("./local-engine/dispatcher")
+      .then(({ initializeLocalEngine }) => initializeLocalEngine())
       .then(() => {
         console.info("[SALEO_BOOT] local SQLite engine ready");
         if (active) setReady(true);
@@ -61,20 +60,20 @@ function AppBootstrap() {
     );
   }
 
-  return <App />;
+  return (
+    <Suspense fallback={<div dir="rtl" style={{ minHeight: "100vh", display: "grid", placeContent: "center" }}>جارٍ تحميل SALEO...</div>}>
+      <App />
+    </Suspense>
+  );
 }
 
 const rootEl = document.querySelector<HTMLElement>("[data-saleo-root]");
-if (!rootEl) {
-  throw new Error("missing generated space root element");
-}
+if (!rootEl) throw new Error("missing generated space root element");
 
 createRoot(rootEl).render(
   <StrictMode>
     <QueryClientProvider client={saleoQueryClient}>
-      <div className="saleo-app-root" data-saleo-app-root>
-        <AppBootstrap />
-      </div>
+      <div className="saleo-app-root" data-saleo-app-root><AppBootstrap /></div>
     </QueryClientProvider>
   </StrictMode>,
 );
