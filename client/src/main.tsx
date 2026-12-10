@@ -20,16 +20,21 @@ function AppBootstrap() {
       native = false;
     }
 
+    console.info("[SALEO_BOOT] bootstrap started", { native, href: window.location.href, userAgent: window.navigator.userAgent });
+
     if (!native) {
       setReady(true);
       return () => { active = false; };
     }
 
+    console.info("[SALEO_BOOT] initializing local SQLite engine");
     void initializeLocalEngine()
       .then(() => {
+        console.info("[SALEO_BOOT] local SQLite engine ready");
         if (active) setReady(true);
       })
       .catch((reason: unknown) => {
+        console.error("[SALEO_BOOT] local SQLite initialization failed", reason);
         if (!active) return;
         setError(reason instanceof Error ? reason.message : "تعذر تجهيز قاعدة بيانات SALEO المحلية");
       });
