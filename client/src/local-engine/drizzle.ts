@@ -23,9 +23,9 @@ export async function createLocalDrizzle(
       const normalized = query
         .replace(/^\s*(?:\/\*[\s\S]*?\*\/\s*)*/, "")
         .trimStart();
-      const returnsRows = /^(?:SELECT|EXPLAIN|PRAGMA)\\b/i.test(normalized);
-      const isMutation = /^(?:INSERT|UPDATE|DELETE|REPLACE)\\b/i.test(normalized);
-      const hasReturning = /\\bRETURNING\\b/i.test(normalized);
+      const returnsRows = /^(?:SELECT|EXPLAIN|PRAGMA)\b/i.test(normalized);
+      const isMutation = /^(?:INSERT|UPDATE|DELETE|REPLACE)\b/i.test(normalized);
+      const hasReturning = /\bRETURNING\b/i.test(normalized);
 
       // Drizzle's sqlite-proxy may label an INSERT as "all" rather than
       // "run". Capacitor SQLite query() is SELECT-only on Android, so route
