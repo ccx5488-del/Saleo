@@ -506,7 +506,7 @@ async function ensureFeatures(db: DB): Promise<void> {
     if (!have.has(f.key)) {
       await db
         .insert(schema.featureFlags)
-        .values({ key: f.key, label: f.label, enabled: 1, draftEnabled: null });
+        .values({ key: f.key, label: f.label, enabled: 1 });
     }
   }
 }
