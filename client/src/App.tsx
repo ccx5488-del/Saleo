@@ -1392,23 +1392,27 @@ export function App() {
     }
   };
 
-  if (stateQ.isPending || !state) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-[var(--bg)] text-[var(--text)]">
-        <p className="font-bold">جارٍ الاتصال بالخادم…</p>
-      </div>
-    );
-  }
+  // Show a real local-engine failure before the pending fallback. Previously
+  // the missing state check swallowed query errors and left Android on an
+  // endless "connecting to server" screen even when SQLite had failed.
   if (stateQ.error) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-[var(--bg)] text-[var(--text)]">
-        <p className="font-bold">تعذر الاتصال بالخادم</p>
+      <div dir="rtl" className="flex min-h-screen flex-col items-center justify-center gap-3 bg-[var(--bg)] px-5 text-[var(--text)] text-center">
+        <p className="font-bold">تعذر تحميل بيانات SALEO المحلية</p>
+        <p className="max-w-lg text-sm leading-7">{stateQ.error instanceof Error ? stateQ.error.message : "حدث خطأ غير معروف أثناء فتح قاعدة البيانات المحلية"}</p>
         <button type="button" className={btnCls} onClick={() => void stateQ.refetch()}>
           إعادة المحاولة
         </button>
         {showDue && due && (
           <PopupOverlay title={due.title} body={due.body} onClose={dismissDue} />
         )}
+      </div>
+    );
+  }
+  if (stateQ.isPending || !state) {
+    return (
+      <div dir="rtl" className="flex min-h-screen items-center justify-center bg-[var(--bg)] text-[var(--text)]">
+        <p className="font-bold">جارٍ تحميل بيانات SALEO من الجهاز…</p>
       </div>
     );
   }

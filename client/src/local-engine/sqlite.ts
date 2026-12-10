@@ -1,12 +1,12 @@
 /**
  * Native SQLite foundation for SALEO's Android-local runtime.
  *
- * This module owns the device-local database connection. It deliberately
- * does not silently fall back to a remote server: callers must initialize
- * it and use the returned connection. Action dispatch is wired in a later
- * migration step after the complete action layer is made runtime-portable.
+ * This module owns the durable, app-private Android database connection.
+ * It initializes the shared schema before exposing the connection to the
+ * local action dispatcher and never silently falls back to a remote server.
  */
-import { Capacitor } from "@capacitor/core";
+import { isSaleoAndroidRuntime } from "../platform";
+import { ensureLocalSchema } from "./schema-init";
 import {
   CapacitorSQLite,
   SQLiteConnection,
@@ -21,7 +21,7 @@ let connection: SQLiteDBConnection | null = null;
 let opening: Promise<SQLiteDBConnection> | null = null;
 
 export function isLocalEnginePlatform(): boolean {
-  return Capacitor.isNativePlatform() && Capacitor.getPlatform() === "android";
+  return isSaleoAndroidRuntime();
 }
 
 export async function openLocalDatabase(): Promise<SQLiteDBConnection> {
@@ -46,7 +46,9 @@ export async function openLocalDatabase(): Promise<SQLiteDBConnection> {
           );
 
       if (!(await db.isDBOpen()).result) await db.open();
-      await db.execute("PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;");
+      await db.execute("PRAGMA foreign_keys = ON;");
+      // busy_timeout returns a row on Android SQLite; execute()/execSQL rejects row-returning PRAGMAs.\n      await db.query("PRAGMA busy_timeout = 5000;");
+      await ensureLocalSchema(db);
       connection = db;
       return db;
     } catch (error) {
